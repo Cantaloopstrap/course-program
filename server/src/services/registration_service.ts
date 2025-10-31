@@ -1,23 +1,23 @@
 import prisma from "../lib/prisma";
-import {
-  type Registration,
-  type CreateRegistrationRequest,
-  type GetRegistrationsResponse,
-} from "../models/registration";
+import { type Registration, type GetRegistrationsResponse } from "../models/registration";
+import { CreateRegistrationSchema } from "../validation/registration_validation";
+import { type CreateRegistrationRequest } from "../models/registration";
 import { ResponseError } from "../errors/response_error";
 
 export class RegistrationService {
   static async create(request: CreateRegistrationRequest): Promise<Registration> {
     try {
-      if (!request.nama_lengkap || !request.email || !request.kursus_id) {
-        throw new ResponseError(400, "Data pendafataran tidak lengkap");
-      }
+      // Validate request using Zod - let error-middleware handle ZodError
+      CreateRegistrationSchema.parse(request);
 
-      const registration = await prisma.pendaftaran.create({
+      const registration = await (prisma as any).pendaftaran.create({
         data: {
           nama_lengkap: request.nama_lengkap,
           email: request.email,
           kursus_id: request.kursus_id,
+          telepon: (request as any).telepon ?? null,
+          perusahaan: (request as any).perusahaan ?? null,
+          catatan: (request as any).catatan ?? null,
         }
       });
 

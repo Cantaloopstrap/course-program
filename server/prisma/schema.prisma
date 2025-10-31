@@ -10,16 +10,38 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// Kursus model updated below with richer fields (harga, jadwal, silabus, prasyarat, kategori)
+
+model Kategori {
+  id    Int     @id @default(autoincrement())
+  nama  String  @db.VarChar(255)
+  slug  String  @unique @db.VarChar(255)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  kursus Kursus[]
+
+  @@map("kategori")
+}
+
 model Kursus {
-  id          Int      @id @default(autoincrement())
-  nama_kursus String   @db.VarChar(255)
-  durasi      String   @db.VarChar(100)
-  gambar_url  String?  @db.VarChar(500)
-  created_at  DateTime @default(now())
-  updated_at  DateTime @updatedAt
+  id               Int      @id @default(autoincrement())
+  nama_kursus      String   @db.VarChar(255)
+  durasi           String   @db.VarChar(100)
+  gambar_url       String?  @db.VarChar(500)
+  harga            Decimal? @db.Decimal(10,2)
+  jadwal           String?  @db.Text
+  silabus          Json?
+  prasyarat        String?  @db.Text
+  sertifikasi      Boolean  @default(false)
+  sertifikasi_info String?  @db.Text
+  kategori_id      Int?
+  created_at       DateTime @default(now())
+  updated_at       DateTime @updatedAt
 
   // Relations
   pendaftaran Pendaftaran[]
+  kategori    Kategori? @relation(fields: [kategori_id], references: [id], onDelete: SetNull)
 
   @@map("kursus")
 }
@@ -29,6 +51,10 @@ model Pendaftaran {
   nama_lengkap   String   @db.VarChar(255)
   email          String   @db.VarChar(255)
   kursus_id      Int
+  telepon        String?  @db.VarChar(50)
+  perusahaan     String?  @db.VarChar(255)
+  status         RegistrationStatus @default(PENDING)
+  catatan        String?  @db.Text
   tanggal_daftar DateTime @default(now())
   created_at     DateTime @default(now())
   updated_at     DateTime @updatedAt
@@ -39,4 +65,21 @@ model Pendaftaran {
   // Unique constraint
   @@unique([email, kursus_id], name: "unique_email_course")
   @@map("pendaftaran")
+}
+
+enum RegistrationStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+model Admin {
+  id         Int      @id @default(autoincrement())
+  email      String   @unique @db.VarChar(255)
+  nama       String   @db.VarChar(255)
+  password   String   @db.VarChar(255)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@map("admin")
 }

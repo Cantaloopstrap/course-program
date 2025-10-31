@@ -29,6 +29,20 @@ export class CoursesController {
     }
   }
 
+  static async getById(req: Request, res: Response, next: NextFunction) {
+    try {
+      const id = parseInt(req.params.id);
+      const course = await CoursesService.getById(id);
+      if (!course) {
+        res.status(404).json({ errors: "Kursus tidak ditemukan" });
+        return;
+      }
+      res.status(200).json({ data: course });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   static async update(req: Request, res: Response, next: NextFunction) {
     try {
       const id = parseInt(req.params.id);

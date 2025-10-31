@@ -3,6 +3,10 @@ export type Registration = {
   nama_lengkap: string;
   email: string;
   kursus_id: number;
+  telepon?: string | null;
+  perusahaan?: string | null;
+  status?: "PENDING" | "CONFIRMED" | "CANCELLED";
+  catatan?: string | null;
   tanggal_daftar: Date;
   created_at: Date;
   updated_at: Date;
@@ -12,6 +16,9 @@ export type CreateRegistrationRequest = {
   nama_lengkap: string;
   email: string;
   kursus_id: number;
+  telepon?: string;
+  perusahaan?: string;
+  catatan?: string;
 };
 
 export type GetRegistrationsResponse = {
